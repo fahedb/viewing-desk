@@ -1,0 +1,23 @@
+{% set off = "disabled" if locked else "" %}
+<h2 class="sr-only">What you're looking for</h2>
+<ul class="chips">
+  <li><details class="chip{% if c.city %} is-set{% endif %}"><summary>{{ c.city or "City" }}</summary>
+    <form data-form="/api/preferences"><label for="p-city">City</label>
+      <select id="p-city" name="city" {{ off }}>{% for city in cities %}<option{% if city == c.city %} selected{% endif %}>{{ city }}</option>{% endfor %}</select>
+      <button type="submit" {{ off }}>Save</button><p class="field-error" role="alert"></p></form></details></li>
+  <li><details class="chip{% if c.max_price_cents %} is-set{% endif %}"><summary>{% if c.max_price_cents %}Up to {{ c.max_price_cents | money }}{% else %}Budget{% endif %}</summary>
+    <form data-form="/api/preferences"><label for="p-price">Maximum price in euros</label>
+      <input id="p-price" name="max_price_eur" inputmode="numeric" value="{{ (c.max_price_cents // 100) if c.max_price_cents else "" }}" {{ off }} required>
+      <button type="submit" {{ off }}>Save</button><p class="field-error" role="alert"></p></form></details></li>
+  <li><details class="chip{% if c.bedrooms is not none %} is-set{% endif %}"><summary>{% if c.bedrooms is not none %}{{ c.bedrooms }}{{ " or more" if c.bedrooms_or_more else "" }} bed{{ "" if c.bedrooms == 1 and not c.bedrooms_or_more else "s" }}{% else %}Bedrooms{% endif %}</summary>
+    <form data-form="/api/preferences"><label for="p-beds">Bedrooms</label>
+      <input id="p-beds" name="bedrooms" type="number" min="0" max="20" value="{{ c.bedrooms if c.bedrooms is not none else "" }}" {{ off }} required>
+      <button type="submit" {{ off }}>Save</button><p class="field-error" role="alert"></p></form></details></li>
+  <li><details class="chip{% if c.lift_required %} is-set{% endif %}"><summary>Lift{% if c.lift_required %}<span class="sr-only"> needed</span>{% endif %}</summary>
+    <form data-form="/api/preferences"><label for="p-lift">Lift</label>
+      <select id="p-lift" name="lift_required" {{ off }}><option value="true"{% if c.lift_required %} selected{% endif %}>Needed</option><option value="false"{% if not c.lift_required %} selected{% endif %}>Doesn't matter</option></select>
+      <button type="submit" {{ off }}>Save</button><p class="field-error" role="alert"></p></form></details></li>
+  {% if c.district %}<li><details class="chip is-set"><summary>{{ c.district }}</summary>
+    <form data-form="/api/preferences"><input type="hidden" name="clear_district" value="true">
+      <button type="submit" {{ off }}>Look in every district</button><p class="field-error" role="alert"></p></form></details></li>{% endif %}
+</ul>

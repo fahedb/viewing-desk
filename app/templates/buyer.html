@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Find a home and book a viewing{% endblock %}
+{% block body_class %}buyer{% endblock %}
+{% block script %}<script src="/static/common.js?v={{ version }}" defer></script><script src="/static/buyer.js?v={{ version }}" defer></script>{% endblock %}
+{% block body %}
+<header class="masthead">
+  <div class="masthead-text">
+    <h1>Homes in Lisbon</h1>
+    <p class="mode mode-{{ mode }}">{{ "Live AI" if mode == "live" else "Scripted demo" }}</p>
+  </div>
+  <div id="criteria">{{ state.criteria | safe }}</div>
+</header>
+<main class="chat">
+  <svg class="street" viewBox="0 0 648 144" aria-hidden="true" focusable="false"><use href="#street"/></svg>
+  <ol id="thread" class="thread">{% for m in state.messages %}{{ m.html | safe }}{% endfor %}</ol>
+  <p id="activity" class="activity" role="status"></p>
+</main>
+<footer class="composer">
+  <div id="examples" class="examples examples-{{ mode }}">
+    <button type="button" class="example">I want a two-bedroom apartment in Lisbon for up to €400,000. I need a lift.</button>
+    <button type="button" class="example">The second one. Can I see it tomorrow morning?</button>
+    <button type="button" class="example">Can I negotiate the deposit with a person?</button>
+  </div>
+  <form id="composer">
+    <label for="message" class="sr-only">Your message</label>
+    <textarea id="message" rows="1" maxlength="1000" placeholder="Write a message"></textarea>
+    <button type="submit">Send</button>
+  </form>
+  <p class="fine">{% if mode == "scripted" %}Fixed rules, no AI model. The demo date is {{ now | day }}.{% else %}Replies come from Claude, an AI model.{% endif %} Homes and people are invented.</p>
+</footer>
+<script type="application/json" id="initial">{{ initial | tojson }}</script>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% from "_parts.html" import picture with context %}
+<h2>Homes</h2>
+<ul class="listings">
+  {% for l in listings %}
+  <li class="listing{% if l.status == "sold" %} is-sold{% endif %}">
+    {{ picture(l, "card") }}
+    <div>
+      <p><strong>{{ l.district }}</strong> <span class="code">{{ l.code }}</span></p>
+      <p class="soft">{{ l.price_cents | money }}{% set n = visits.get(l.id, 0) %}{% if n %}, {{ n }} booked{% endif %}</p>
+    </div>
+    {% if l.status == "sold" %}<p class="status">Sold</p>{% else %}<button type="button" class="plain" data-sold="{{ l.code }}" data-visits="{{ n }}">Mark<span class="sr-only"> {{ l.code }}</span> sold</button>{% endif %}
+  </li>
+  {% endfor %}
+</ul>

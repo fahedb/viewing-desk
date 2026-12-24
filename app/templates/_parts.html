@@ -1,0 +1,9 @@
+{% macro picture(listing, kind) %}
+<svg class="picture picture-{{ kind }}" aria-hidden="true" focusable="false"><use href="#home{{ front(listing) }}"/></svg>
+{% endmacro %}
+{% macro home_line(listing) %}
+<div class="home-line">
+  {{ picture(listing, "small") }}
+  <p><strong>{{ listing.district }}</strong> <span class="code">{{ listing.code }}</span><br><span class="soft">{{ listing.price_cents | money }}, {{ listing.bedrooms }} bedroom{{ "" if listing.bedrooms == 1 else "s" }}, {{ "lift" if listing.lift else "no lift" }}</span></p>
+</div>
+{% endmacro %}

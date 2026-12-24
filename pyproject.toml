@@ -1,0 +1,40 @@
+[project]
+name = "viewing-desk"
+version = "0.1.0"
+description = "An AI assistant that turns a property inquiry into a confirmed viewing, with a broker in control."
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "alembic>=1.14",
+    "anthropic>=2.25,<3",
+    "fastapi>=0.115",
+    "jinja2>=3.1",
+    "psycopg[binary]>=3.2",
+    "pydantic>=2.9",
+    "python-multipart>=0.0.18",
+    "sqlalchemy>=2.0.36",
+    "tzdata>=2025.1",
+    "uvicorn>=0.32",
+]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.28",
+    "imageio-ffmpeg>=0.5",
+    "pgserver>=0.1.4",
+    "pillow>=13.0.0",
+    "playwright>=1.49",
+    "pytest>=8.3",
+    "pytest-xdist>=3.6",
+    "ruff>=0.8",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+markers = ["browser: drives a real browser"]
+
+[tool.ruff]
+line-length = 110

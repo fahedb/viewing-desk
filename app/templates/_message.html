@@ -1,0 +1,90 @@
+{% from "_parts.html" import picture, home_line with context %}
+{# Finished steps shrink to one line, so the current step stands out. #}
+{% set old_review = m.kind == "review" and not active %}
+<li class="message from-{{ m.role }} kind-{{ m.kind }}" data-id="{{ m.id }}"{% if (old_review and state == "accepted") or (m.kind == "contact" and not active and buyer.has_contact) %} hidden{% endif %}>
+{% if m.role == "broker" %}<p class="who">{{ broker }}, broker</p>{% elif viewer == "broker" and m.role == "assistant" %}<p class="who">Assistant</p>{% elif m.role != "system" %}<p class="sr-only">{{ "You" if m.role == viewer else ("Buyer" if m.role == "buyer" else "Assistant") }}:</p>{% endif %}
+{% if not old_review %}<p class="words">{{ m.text }}</p>{% endif %}
+
+{% if m.kind == "results" and homes %}
+<ol class="homes">
+  {% for h in homes %}
+  {% if viewer == "broker" %}<li>{{ home_line(h.listing) }}</li>{% else %}
+  <li class="home{% if h.listing.status == "sold" %} is-sold{% endif %}">
+    {{ picture(h.listing, "card") }}
+    <div class="home-body">
+      <p class="price">{{ h.listing.price_cents | money }}</p>
+      <h3>{{ h.listing.district }}, {{ h.listing.city }} <span class="code">{{ h.listing.code }}</span></h3>
+      <p class="soft">{{ h.listing.bedrooms }} bedroom{{ "" if h.listing.bedrooms == 1 else "s" }}, {{ "lift" if h.listing.lift else "no lift" }}</p>
+      {% if h.listing.status == "sold" %}<p class="status status-warn">No longer available</p>
+      {% elif h.fit %}<p class="fit">{{ h.fit }}</p>{% endif %}
+      {% if h.can_choose %}<button type="button" class="secondary" data-post="/api/homes/{{ h.listing.code }}/times">See viewing times<span class="sr-only"> for {{ h.listing.code }}</span></button>{% endif %}
+    </div>
+  </li>{% endif %}
+  {% endfor %}
+</ol>
+{% endif %}
+
+{% if m.kind == "times" %}
+{% if active %}
+<div class="panel">
+  {{ home_line(listing) }}
+  {% for day, slots in days.items() %}
+  <h3>{{ day }}</h3>
+  <div class="times">
+    {% for s in slots %}
+      {% if s.open %}<button type="button" class="time secondary" data-post="/api/slots/{{ s.slot.id }}/choose">{{ s.slot.starts_at | time }}</button>
+      {% else %}<span class="time">{{ s.slot.starts_at | time }} taken</span>{% endif %}
+    {% endfor %}
+  </div>
+  {% endfor %}
+  {% if days %}<p class="note">Lisbon time, 30 minutes</p>{% endif %}
+</div>
+{% elif viewer == "broker" %}
+{% for day, slots in days.items() %}<p class="note">{{ listing.district }}, {{ day }}: {% for s in slots %}{{ s.slot.starts_at | time }}{{ ", " if not loop.last }}{% endfor %}</p>{% endfor %}
+{% endif %}
+{% endif %}
+
+{% if m.kind == "contact" %}
+  {% if active %}
+  <form class="panel contact" data-form="/api/contact" novalidate>
+    <div><label for="first_name">First name</label>
+    <input id="first_name" name="first_name" autocomplete="given-name" maxlength="60" required></div>
+    <div><label for="email">Email address</label>
+    <input id="email" name="email" type="email" autocomplete="email" maxlength="254" required></div>
+    <p class="field-error" role="alert"></p>
+    <button type="submit">Continue</button>
+    <p class="note">Only the broker sees these. The AI assistant doesn't.</p>
+  </form>
+  {% endif %}
+{% endif %}
+
+{% if old_review and state != "accepted" %}
+<p class="note">{{ offer.listing.district }}, {{ offer.slot.starts_at | day }} at {{ offer.slot.starts_at | time }}. {{ "Not confirmed yet." if state == "open" else "Not booked." }}</p>
+{% elif m.kind == "review" and active %}
+<div class="panel review">
+  {{ home_line(offer.listing) }}
+  <p class="when"><strong>{{ offer.slot.starts_at | time }} to {{ offer.slot.ends_at | time }}</strong><br>{{ offer.slot.starts_at | day }}, Lisbon time</p>
+  <p class="soft">{{ buyer.first_name }}, {{ buyer.email }}</p>
+  {% if state != "open" %}<p class="status status-warn">This summary expired.</p>{% endif %}
+  <div class="actions">
+    {% if state == "open" %}<button type="button" data-post="/api/offers/{{ offer.token }}/confirm">Confirm viewing</button>{% endif %}
+    <button type="button" class="secondary" data-post="/api/offers/{{ offer.token }}/change">Change time</button>
+  </div>
+  {% if state == "open" %}<p class="note">The time isn't held until you confirm.</p>{% endif %}
+</div>
+{% endif %}
+
+{% if m.kind == "receipt" %}
+<div class="receipt">
+  {% if viewer == "buyer" %}{{ picture(booking.listing, "card") }}{% endif %}
+  <div class="receipt-body">
+    <p class="when"><strong>{{ booking.starts_at | time }} to {{ booking.ends_at | time }}</strong><br>{{ booking.starts_at | day }}</p>
+    <p>{{ booking.listing.district }} <span class="code">{{ booking.listing.code }}</span></p>
+    <p class="reference"><span class="soft">Reference</span> <strong>{{ booking.reference }}</strong></p>
+    {% if booking.status == "cancelled" %}<p class="status status-warn">Cancelled</p>
+    {% elif booking.listing.status == "sold" %}<p class="status status-warn">This home was marked as sold. The broker has been asked to review your viewing.</p>
+    {% elif viewer == "buyer" %}<p class="note">Keep this reference; no email is sent. The broker will share the exact address.</p>{% endif %}
+  </div>
+</div>
+{% endif %}
+</li>

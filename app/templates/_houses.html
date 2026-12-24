@@ -1,0 +1,41 @@
+{# Six drawn house fronts. Each home keeps its own front everywhere it appears. #}
+{% set fronts = [
+  {"wall": "#f3d9a4", "trim": "#fffaf0", "roof": "#cf8468", "door": "#3f7466", "sky": "#e6f0f2", "top": "gable", "arch": false, "shutter": "#7fa798"},
+  {"wall": "#eebfb0", "trim": "#fff6f2", "roof": "#b9705c", "door": "#4a6b86", "sky": "#eaf1ec", "top": "mansard", "arch": true, "shutter": ""},
+  {"wall": "#b5d3df", "trim": "#f8fcfd", "roof": "#cf8468", "door": "#c98a4b", "sky": "#f4efe4", "top": "flat", "arch": false, "shutter": "#6f9fb3"},
+  {"wall": "#c3d9bf", "trim": "#fafdf8", "roof": "#c17a60", "door": "#8a5a4a", "sky": "#e8eff4", "top": "gable", "arch": true, "shutter": ""},
+  {"wall": "#d6cbe3", "trim": "#fcfaff", "roof": "#b9705c", "door": "#5f7f6d", "sky": "#f3f0e8", "top": "mansard", "arch": false, "shutter": "#9d8db5"},
+  {"wall": "#f6cda8", "trim": "#fffaf4", "roof": "#cf8468", "door": "#47708a", "sky": "#e9f1ee", "top": "flat", "arch": true, "shutter": ""},
+] %}
+{% macro opening(f, x, y, w, h) %}
+{% if f.shutter %}<path fill="{{ f.shutter }}" d="M{{ x - 6 }} {{ y }}h5v{{ h }}h-5zM{{ x + w + 1 }} {{ y }}h5v{{ h }}h-5z"/>{% endif %}
+{% if f.arch %}<path fill="{{ f.trim }}" d="M{{ x - 2 }} {{ y + h }}V{{ y + 6 }}a{{ w / 2 + 2 }} 8 0 0 1 {{ w + 4 }} 0v{{ h - 6 }}z"/><path fill="#8fb0bd" d="M{{ x }} {{ y + h }}V{{ y + 7 }}a{{ w / 2 }} 7 0 0 1 {{ w }} 0v{{ h - 7 }}z"/>
+{% else %}<path fill="{{ f.trim }}" d="M{{ x - 2 }} {{ y - 2 }}h{{ w + 4 }}v{{ h + 2 }}h-{{ w + 4 }}z"/><path fill="#8fb0bd" d="M{{ x }} {{ y }}h{{ w }}v{{ h }}h-{{ w }}z"/>{% endif %}
+<path stroke="{{ f.trim }}" stroke-width="1.6" d="M{{ x + w / 2 }} {{ y }}v{{ h }}M{{ x }} {{ y + h * 0.45 }}h{{ w }}"/>
+{% endmacro %}
+<svg class="defs" width="0" height="0" aria-hidden="true" focusable="false"><defs>
+{% for f in fronts %}
+<g id="front{{ loop.index0 }}">
+  {% if f.top == "gable" %}<path fill="{{ f.roof }}" d="M4 38 60 10l56 28z"/><circle cx="60" cy="27" r="4.5" fill="{{ f.trim }}"/>
+  {% elif f.top == "mansard" %}<path fill="{{ f.roof }}" d="M6 38 15 14h90l9 24z"/><path fill="{{ f.trim }}" d="M28 34V22h13v12zM79 34V22h13v12z"/><path fill="#8fb0bd" d="M30.5 34V24.5h8V34zM81.5 34V24.5h8V34z"/>
+  {% else %}<path fill="{{ f.roof }}" d="M82 32V18h11v14z"/><path fill="{{ f.shutter or f.roof }}" d="M4 31h112v7H4z"/>{% endif %}
+  <path fill="{{ f.wall }}" d="M8 38h104v102H8z"/>
+  <path fill="{{ f.trim }}" d="M8 38h104v3H8zM8 103h104v3H8z"/>
+  {% for y in (48, 77) %}{% for x in (21, 53, 85) %}{{ opening(f, x, y, 14, 20) }}{% endfor %}{% endfor %}
+  <path stroke="#51645c" stroke-width="1.3" fill="none" d="M46 88h28v9H46zM51 88v9M56 88v9M60 88v9M64 88v9M69 88v9"/>
+  {{ opening(f, 21, 113, 14, 16) }}{{ opening(f, 85, 113, 14, 16) }}
+  <path fill="{{ f.trim }}" d="M49 140v-28h22v28z"/><path fill="{{ f.door }}" d="M51.5 140v-25.5h17V140z"/><circle cx="65" cy="128" r="1.2" fill="{{ f.trim }}"/>
+</g>
+<symbol id="home{{ loop.index0 }}" viewBox="0 0 240 150" preserveAspectRatio="xMidYMax slice">
+  <path fill="{{ f.sky }}" d="M0 0h240v150H0z"/>
+  <path fill="#fff" opacity=".6" d="M0 66h56v76H0zM184 54h56v88h-56z"/>
+  <path fill="#d8dcd2" d="M0 140h240v10H0z"/>
+  <use href="#front{{ loop.index0 }}" x="60"/>
+  <path fill="#9dbb9a" d="M190 140v-13a12 14 0 1 1 5 0v13z"/>
+</symbol>
+{% endfor %}
+<symbol id="street" viewBox="0 0 648 144">
+  {% for n in (3, 0, 4, 2, 5, 1) %}<use href="#front{{ n }}" x="{{ loop.index0 * 106 - 2 }}"/>{% endfor %}
+  <path fill="#d8dcd2" d="M0 140h648v4H0z"/>
+</symbol>
+</defs></svg>

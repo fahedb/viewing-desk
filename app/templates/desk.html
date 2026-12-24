@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Broker desk{% endblock %}
+{% block body_class %}desk{% if conversation_id %} has-lead{% endif %}{% endblock %}
+{% block script %}<script src="/static/common.js?v={{ version }}" defer></script><script src="/static/desk.js?v={{ version }}" defer></script>{% endblock %}
+{% block body %}
+<header class="desk-bar">
+  <h1><a href="/desk">Broker desk</a></h1>
+  <p class="mode mode-{{ mode }}">{{ "Live AI" if mode == "live" else "Scripted demo" }}</p>
+  <nav aria-label="Pages"><a href="/desk"{% if not conversation_id %} aria-current="page"{% endif %}>Homes</a></nav>
+  <form method="post" action="/desk/logout"><input type="hidden" name="csrf" value="{{ csrf }}"><span class="soft">{{ broker.name }}</span> <button type="submit" class="plain">Sign out</button></form>
+</header>
+<div class="desk-grid">
+  <nav class="queue" aria-label="Conversations" id="queue">{{ state.queue | safe }}</nav>
+  <main class="lead">
+    {% if conversation_id %}
+    <a class="back" href="/desk">All conversations</a>
+    <div id="lead-header">{{ state.header | safe }}</div>
+    <div class="tabs" role="tablist" aria-label="Conversation views">
+      <button type="button" role="tab" id="tab-talk" aria-controls="talk" aria-selected="true">Conversation</button>
+      <button type="button" role="tab" id="tab-log" aria-controls="log" aria-selected="false" tabindex="-1">Activity</button>
+    </div>
+    <section id="talk" role="tabpanel" aria-labelledby="tab-talk">
+      <ol id="thread" class="thread">{% for m in state.messages %}{{ m.html | safe }}{% endfor %}</ol>
+      <form id="reply" class="reply">
+        <label for="reply-text" class="sr-only">Reply to the buyer</label>
+        <textarea id="reply-text" rows="2" maxlength="1500" placeholder="Reply to the buyer"></textarea>
+        <div class="actions"><button type="submit">Send reply</button>
+          <button type="button" class="secondary" data-act="resume">Return to assistant</button></div>
+      </form>
+      <div id="watching" class="watching"><p class="soft">The assistant is replying to this buyer.</p>
+        <button type="button" class="secondary" data-act="take-over">Take over</button></div>
+    </section>
+    <section id="log" role="tabpanel" aria-labelledby="tab-log" hidden>
+      <label class="switch"><input type="checkbox" id="technical"> Show technical details</label>
+      <div id="events">{{ state.activity | safe }}</div>
+    </section>
+    {% else %}
+    <div id="homes">{{ state.homes | safe }}</div>
+    {% endif %}
+    <p id="notice" class="notice" role="status"></p>
+  </main>
+  {% if conversation_id %}<aside class="side" id="facts">{{ (state.facts or "") | safe }}</aside>{% endif %}
+</div>
+<dialog id="confirm-sold" aria-labelledby="sold-title">
+  <h2 id="sold-title"></h2>
+  <p id="sold-text"></p>
+  <div class="actions"><button type="button" id="sold-yes">Mark as sold</button>
+    <button type="button" class="secondary" id="sold-no">Keep it active</button></div>
+</dialog>
+<script type="application/json" id="initial">{{ initial | tojson }}</script>
+{% endblock %}

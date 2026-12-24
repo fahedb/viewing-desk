@@ -1,0 +1,24 @@
+{% set names = {"tool: get_context": "Checked the conversation so far", "tool: update_preferences": "Saved what the buyer wants", "tool: search_properties": "Searched the homes",
+  "tool: get_viewing_slots": "Checked viewing times", "tool: prepare_viewing": "Prepared a viewing", "tool: request_broker": "Asked for the broker", "message received": "Buyer wrote",
+  "replied": "Broker replied", "resumed the assistant": "Returned to the assistant"} %}
+<ol class="events">
+{% for e in events %}
+  {% set d = e.data %}
+  <li class="event event-{{ e.status }}{% if e.event in ("model answer", "script step", "broker task opened") and e.status == "ok" %} is-technical{% endif %}">
+    <span class="event-name">{{ names.get(e.event) or (e.event[:1] | upper ~ e.event[1:]) }}</span>
+    <span class="event-data">
+      {%- if d.listings %}{{ d.listings | join(", ") }} {% endif %}
+      {%- if d.listing %}{{ d.listing }} {% endif %}
+      {%- if d.reference %}{{ d.reference }} {% endif %}
+      {%- if d.reason %}{{ d.reason | replace("_", " ") }} {% endif %}
+      {%- if d.error %}{{ d.error }}{% endif -%}
+    </span>
+    <span class="technical">{{ e.event }}, {{ e.actor }}, {{ e.status }}{% if e.duration_ms is not none %}, {{ e.duration_ms }} ms{% endif %}
+      {%- if d.model %}, {{ d.model }}, {{ d.input_tokens + d.cached_tokens + d.cache_write_tokens }} tokens in, {{ d.output_tokens }} out{% endif %}
+      {%- if d.fields %}, fields {{ d.fields | join(", ") }}{% endif %}
+      {%- if d.total is defined %}, {{ d.total }} found{% endif %}
+      {%- if d.slots %}, time IDs {{ d.slots | join(", ") }}{% endif %}
+      {%- if d.shown %}, showed {{ d.shown }}{% endif %}</span>
+  </li>
+{% endfor %}
+</ol>

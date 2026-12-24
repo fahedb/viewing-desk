@@ -1,0 +1,25 @@
+{% from "_parts.html" import home_line with context %}
+<section>
+  <h2>Viewings</h2>
+  {% for b in lead.bookings %}
+  <div class="visit">
+    <p class="when"><strong>{{ b.starts_at | time }}</strong><br>{{ b.starts_at | day }}</p>
+    {{ home_line(b.listing) }}
+    <p class="soft">Reference {{ b.reference }}</p>
+    {% if b.listing.status == "sold" %}<p class="status status-warn">Home sold. Tell the buyer.</p>{% endif %}
+  </div>
+  {% else %}
+  <p class="soft">None booked.{% if selected %} Last home they asked about:{% endif %}</p>
+  {% if selected %}{{ home_line(selected) }}{% endif %}
+  {% endfor %}
+</section>
+<section>
+  <h2>Buyer</h2>
+  <dl class="fact-list">
+    <div><dt>Email</dt><dd>{{ lead.buyer.email or "Not given" }}</dd></div>
+    <div><dt>City</dt><dd>{{ lead.criteria.district ~ ", " if lead.criteria.district else "" }}{{ lead.criteria.city or "Not given" }}</dd></div>
+    <div><dt>Budget</dt><dd>{% if lead.criteria.max_price_cents %}Up to {{ lead.criteria.max_price_cents | money }}{% else %}Not given{% endif %}</dd></div>
+    <div><dt>Bedrooms</dt><dd>{% if lead.criteria.bedrooms is not none %}{{ lead.criteria.bedrooms }}{{ " or more" if lead.criteria.bedrooms_or_more }}{% else %}Not given{% endif %}</dd></div>
+    {% if lead.criteria.lift_required %}<div><dt>Lift</dt><dd>Needed</dd></div>{% endif %}
+  </dl>
+</section>

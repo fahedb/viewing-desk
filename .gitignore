@@ -1,0 +1,8 @@
+.venv/
+.dev/
+.env
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+UPWORK.md
+BUILD.md

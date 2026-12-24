@@ -1,0 +1,16 @@
+<dl class="counts">
+  <div class="{{ "is-hot" if counts.waiting }}"><dt>waiting for you</dt><dd>{{ counts.waiting }}</dd></div>
+  <div><dt>viewing{{ "" if counts.upcoming == 1 else "s" }} ahead</dt><dd>{{ counts.upcoming }}</dd></div>
+  <div><dt>lead{{ "" if counts.all == 1 else "s" }}</dt><dd>{{ counts.all }}</dd></div>
+</dl>
+<ul class="leads">
+  {% for lead in leads %}
+  <li><a href="/desk/{{ lead.conversation.id }}"{% if lead.conversation.id == current %} aria-current="page"{% endif %}{% if lead.task %} class="needs-you"{% endif %}>
+    <strong>{{ lead.name }}</strong>
+    {% if lead.task %}<span class="status status-warn">{{ reasons.get(lead.task.reason) }}</span>
+    {% else %}<span class="soft">{{ "You are replying" if lead.conversation.mode == "broker" else lead.progress }}</span>{% endif %}
+  </a></li>
+  {% else %}
+  <li class="empty">No inquiries yet. They appear here as soon as a buyer writes.</li>
+  {% endfor %}
+</ul>

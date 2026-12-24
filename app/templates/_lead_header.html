@@ -1,0 +1,7 @@
+<h2>{{ lead.name }}</h2>
+{% if lead.task %}
+<div class="task">
+  <p><strong>{{ reasons.get(lead.task.reason) }}</strong><br>{{ lead.task.summary }}</p>
+  {% if lead.conversation.mode == "assistant" %}<button type="button" class="secondary" data-act="close-task">Mark as handled</button>{% endif %}
+</div>
+{% endif %}
