@@ -8,6 +8,8 @@ Personal project. All homes, people and conversations are invented.
 
 One-minute demo, recorded live with Claude: two buyers choose 10:00, one gets it, the other rebooks without starting over, and a broker takes over. ([Download the video](docs/demo.mp4))
 
+https://github.com/user-attachments/assets/2f361864-bf0e-4d4f-ad75-6035a0a752f2
+
 | Finding a home | Confirming | Broker desk |
 | --- | --- | --- |
 | ![Two matching homes in the chat](docs/homes.png) | ![Summary with the Confirm button](docs/confirm.png) | ![The broker answers the buyer](docs/broker.png) |
